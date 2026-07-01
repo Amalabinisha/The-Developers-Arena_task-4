@@ -3,7 +3,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 def initialize_workspace():
-    """Dynamically sets up directory architecture safely without breaking the data read."""
     folders = ['visualizations', 'report']
     for folder in folders:
         if not os.path.exists(folder):
@@ -11,27 +10,19 @@ def initialize_workspace():
             print(f"[SYSTEM] Initialized directory tree: ./{folder}")
 
 def load_and_validate_pipeline(sales_data_csv):
-    """
-    Ingests, sanitizes and runs safety audits over raw sales assets directly from sales_data.csv.
-    Fixes column whitespace anomalies and verifies cross-product mathematical alignment.
-    """
     print("\n🚀 [STAGE 1] Executive Ingestion & Data Sanitation")
     try:
         df = pd.read_csv(sales_data_csv)
         
-        # Sanitize headers and object contents
         df.columns = df.columns.str.strip()
         for col in df.select_dtypes(include=['object']).columns:
             df[col] = df[col].astype(str).str.strip()
             
-        # Robust Date Parsing that handles day-first configurations reliably
         df['Date'] = pd.to_datetime(df['Date'], dayfirst=True, errors='coerce')
         
-        # Data Integrity Validation & Missing Value Mitigation
         df['Quantity'] = pd.to_numeric(df['Quantity'], errors='coerce').fillna(0).astype(int)
         df['Price'] = pd.to_numeric(df['Price'], errors='coerce').fillna(0.0).astype(float)
         
-        # Fault Tolerance: Dynamically calculate sales to ensure exact match
         df['Total_Sales'] = df['Quantity'] * df['Price']
         
         print(f"✔️ Data Pipeline validated. Processed {len(df)} financial records cleanly from {sales_data_csv}.")
@@ -41,19 +32,15 @@ def load_and_validate_pipeline(sales_data_csv):
         return None
 
 def run_deep_analytics(df):
-    """Executes structural aggregation to output advanced summary data matrices."""
     print("\n🧠 [STAGE 2] Deep Analytical Engineering Engine")
     
-    # Financial KPI Computations
     total_revenue = df['Total_Sales'].sum()
     total_volume = df['Quantity'].sum()
     avg_ticket = df['Total_Sales'].mean()
     
-    # Analytical Aggregations
     product_performance = df.groupby('Product')['Total_Sales'].sum().sort_values(ascending=False)
     regional_performance = df.groupby('Region')['Total_Sales'].sum().sort_values(ascending=False)
     
-    # Chronological Grouping for Trend Tracking (Falls back to index row strings if parsing fails)
     if df['Date'].isna().all():
         df['Month_Period'] = df['Date'].astype(str).str.slice(3, 10)
     else:
@@ -68,11 +55,9 @@ def run_deep_analytics(df):
     return total_revenue, total_volume, avg_ticket, product_performance, regional_performance, temporal_performance
 
 def deploy_modern_visuals(product_perf, regional_perf, temporal_perf):
-    """Generates 3 separate chart assets balancing categories, parts of a whole, and time trends."""
     print("\n🎨 [STAGE 3] Deploying Modern Visual Dashboards")
     plt.style.use('seaborn-v0_8-whitegrid' if 'seaborn-v0_8-whitegrid' in plt.style.available else 'default')
     
-    # Chart 1: Bar Chart (Product Performance)
     fig, ax = plt.subplots(figsize=(8, 4))
     colors = ['#1b3a4b', '#215a73', '#3a88a5', '#70b3c4']
     bars = ax.barh(product_perf.index, product_perf.values, color=colors[:len(product_perf)], edgecolor='#111111', height=0.5)
@@ -86,7 +71,6 @@ def deploy_modern_visuals(product_perf, regional_perf, temporal_perf):
     plt.savefig('visualizations/product_sales_bar.png', dpi=300)
     plt.close()
 
-    # Chart 2: Donut Chart (Regional Market Share)
     fig, ax = plt.subplots(figsize=(6, 6))
     slice_colors = ['#2a4d69', '#4b86b4', '#adcbe3', '#e7eff6']
     ax.pie(regional_perf.values, labels=regional_perf.index, autopct='%1.1f%%', startangle=140, 
@@ -96,7 +80,6 @@ def deploy_modern_visuals(product_perf, regional_perf, temporal_perf):
     plt.savefig('visualizations/regional_sales_pie.png', dpi=300)
     plt.close()
 
-    # Chart 3: Line Chart (Temporal Sales Trend Over Time)
     fig, ax = plt.subplots(figsize=(8, 4))
     
     if not temporal_perf.empty and len(temporal_perf.values) > 0:
@@ -118,7 +101,6 @@ def deploy_modern_visuals(product_perf, regional_perf, temporal_perf):
     print("   ✔️ Exported 3 High-DPI visualization figures safely to /visualizations folder.")
 
 def compile_automated_report(total_rev, total_vol, avg_tick, product_perf, regional_perf):
-    """Compiles markdown documentation featuring dynamic analytical assertions and mandatory system testing evidence."""
     print("\n📝 [STAGE 4] Compiling Execution Summary Data Logs & Artifact Files")
     
     market_leader = product_perf.index[0]
